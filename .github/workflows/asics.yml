@@ -1,0 +1,42 @@
+name: ASICS check
+
+on:
+  schedule:
+    - cron: "1-56/5 * * * *"   # ongeveer om de 5 minuten
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Stuur een testmelding"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: asics-check
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controleer voorraad
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MATEN: "40.5"          # bv. "40.5,41.5"
+          TEST: ${{ inputs.test }}
+        run: python3 check_asics.py
+
+      - name: Bewaar status
+        if: always()
+        run: |
+          [ -f state-asics.json ] || exit 0
+          git add state-asics.json
+          git diff --cached --quiet && exit 0
+          git config user.name "voorraad-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "ASICS status bijgewerkt"
+          git pull --rebase && git push
