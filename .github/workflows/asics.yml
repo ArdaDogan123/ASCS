@@ -26,7 +26,7 @@ jobs:
       - name: Controleer voorraad
         env:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          MATEN: "40"          # bv. "40.5,41.5"
+          MATEN: "40.5"          # bv. "40.5,41.5"
           TEST: ${{ inputs.test }}
         run: python3 check_asics.py
 
